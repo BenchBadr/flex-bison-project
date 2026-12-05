@@ -1,3 +1,5 @@
 int x;
-int y;
-void f(void) {}
+
+int main(void) {
+    x = 4;
+}

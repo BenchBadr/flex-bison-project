@@ -30,7 +30,7 @@ Donc après quelques changements : retour à l'ancienne structure en ajoutant un
 
 Le print quant à lui se fait conditionnellement selon si le type nécessite un affichage de valeur ou non.
 
-> *Note au lecteur : ceci est un brouillon, le code final diffère*
+> *Note au lecteur : ceci est un brouillon, le code final diffère, se basant notamment sur un switch*
 
 ```c
 if (node->label == N_IDENT || node->label == N_TYPE) {
@@ -39,6 +39,8 @@ if (node->label == N_IDENT || node->label == N_TYPE) {
 printf("%s", StringFromLabel[node->label]);
 }
 ```
+
+On adapte [cette solution](https://stackoverflow.com/questions/9907160/how-to-convert-enum-names-to-string-in-c/10966395#10966395) sur StackOverflow pour ne pas avoir à tout refaire dans `tree.h` 
 
 ### 2.2 Incompréhension de `%union` (IA)
 
@@ -79,21 +81,76 @@ donc on a jamais besoin de byte et value en meme temps en pratique? c juste pour
 
 Tu pourrais aussi tout stocker dans value, mais ce serait moins adapté.
 
-## 3. Affichage arbre
 
-Segfault sans fin... On ajoute une fonction `printNode`
+## 3. Actions de la grammaire
 
-```c
-void printNode(Node *node){
-  if (node->label.type == KEYWORD)
-    printf("%s", StringFromLabel[node->label.value.label]);
-  else if (node->label.type == INT)
-    printf("%d", node->label.value.number);
-  else if (node->label.type == CHAR)
-    printf("\'%c\'", node->label.value.character);
-  else // (node->label.type == ID)
-    printf("%s", node->label.value.id);
-}
+## 3.1 Récursivité à gauche
+*Faux problème*
+
+En écrivant la règle en tête `EnTeteFonc`
+J'ai été confronté à cette erreur, 
+
+```
+exp-tpc.y: conflicts: 2 shift/reduce
 ```
 
-Et on effectue les modifications nécessaires ailleurs.
+La commande suivante a permis de mieux identifier le problème en produisant `exp-tpc.output`, qui renvoie à l'état du parsing où le problème a eu lieu. 
+
+```
+bison -d -v exp-tpc.y
+```
+
+En réalité, d'après l'état 2
+
+```
+Prog: DeclVars . DeclFoncts
+DeclVars: DeclVars . TYPE Declarateurs ';'
+```
+
+L'ambiguité semble donc provenir `DeclVars` et `DeclFonts`. Cela n'est pas si évident donc on cherche un meilleur moyen d'identifier.
+
+
+```
+First example: DeclVars • TYPE Declarateurs ';' DeclFoncts $end
+Shift derivation
+  $accept
+  ↳ 0: Prog                                                  $end
+        ↳ 1: DeclVars                              DeclFoncts
+            ↳ 2: DeclVars • TYPE Declarateurs ';'
+```
+
+L'ambiguité semble se précise. 
+Il ne sait pas si syracuse est une variable ou une fonction. 
+```
+int syracuse;
+```
+
+Le problème était en réalité anodin... j'avais accidentellement rendu la règle `DeclFoncts` annulable. 
+
+### 3.2 Ambiguité
+
+Encore un conflit de shift/reduce. Cette fois il porte sur cet état
+
+```
+state 97
+   19 Instr: IF '(' Exp ')' Instr .
+   20      | IF '(' Exp ')' Instr . ELSE Instr
+
+    ELSE  shift, and go to state 100
+
+    ELSE      [reduce using rule 19 (Instr)]
+    $default  reduce using rule 19 (Instr)
+```
+
+Je crois reconnaître le problème du Dangling Else (vu dans Grammophone et dans le Dragon Book)
+
+Une simple recherche sur DuckDuckGo : 
+
+> *"Bison how to solve dangling else problem*
+
+Me fournit la [solution suivante](https://stackoverflow.com/questions/17010362/solving-dangling-else-with-bison)
+
+On a donc réglé le problème avec un niveau de précédence.
+
+*Continuons...*
+

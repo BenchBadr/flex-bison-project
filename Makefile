@@ -24,4 +24,4 @@ exp-tpc.tab.o: util/tree.h
 exp-tpc.yy.o: util/tree.h
 
 clean:
-	rm *.o *.h *.c util/*.o 
+	rm *.o *.h *.c util/*.o exp-tpc
