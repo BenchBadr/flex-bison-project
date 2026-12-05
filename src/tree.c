@@ -73,7 +73,7 @@ void extraPrint(Node *node) {
   }
 }
 
-void printTree(Node *node) {
+void printTree(Node *node, int debug) {
   static bool rightmost[128]; // tells if node is rightmost sibling
   static int depth = 0;       // depth of current node
   for (int i = 1; i < depth; i++) { // 2502 = vertical line
@@ -85,13 +85,15 @@ void printTree(Node *node) {
 
 
   printf("%s", StringFromLabel[node->label]);
-  extraPrint(node);
+  if (debug) {
+    extraPrint(node);
+  }
   
   printf("\n");
   depth++;
   for (Node *child = node->firstChild; child != NULL; child = child->nextSibling) {
     rightmost[depth] = (child->nextSibling) ? false : true;
-    printTree(child);
+    printTree(child, debug);
   }
   depth--;
 }

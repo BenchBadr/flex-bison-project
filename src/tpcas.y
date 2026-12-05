@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "src/tree.h"
+#include "src/help.h"
 
 // interface to the lexer (O'Reilly)
 // Page 61
@@ -101,7 +102,6 @@ DeclFonct:
     ;
 EnTeteFonct:
       TYPE IDENT '(' Parametres ')' {
-            printf("En tete");
             Node *entete = makeNode(EnTeteFonct);
 
             Node *type = makeNode(N_TYPE);
@@ -327,13 +327,24 @@ void yyerror(char *s) {
     fprintf(stderr, "Syntax Error: %s at line %d\n", s, yylineno);
 }
 
-int main(void) {
-    // extern int yydebug;
-    // yydebug = 1;
-    int r = yyparse();
-    if (r == 0 && root != NULL) {
-        printTree(root);
+int main(int argc, char **argv) {
+    int options[OPT_COUNT] = {0};
+
+    int r = printHelp(argc, argv, options);
+
+    if (r != 0 || options[OPT_HELP]) {
+        return r;
+    }
+
+    int res = yyparse();
+
+    if (res == 0 && root != NULL) {
+        if (options[OPT_TREE]) {
+            printTree(root, options[OPT_DEBUG]);
+        }
+
         deleteTree(root);
     }
-    return r;
+
+    return res;
 }

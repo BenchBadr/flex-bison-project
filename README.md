@@ -1,4 +1,4 @@
-# I - Difficultés renontrées
+# II - Difficultés renontrées
 
 À des fins de transparence nous allons détailler dans cette section les difficultés rencontrées pour chaque aspect de la réalisation du projet. 
 
@@ -154,3 +154,12 @@ On a donc réglé le problème avec un niveau de précédence.
 
 *Continuons...*
 
+
+
+# III - Utilitaires
+
+## 1. Commande pour effectuer le rendu
+
+```
+tar --exclude='.git' -czvf projet.tar.gz projet/
+```
