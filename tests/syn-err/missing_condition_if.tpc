@@ -1,0 +1,4 @@
+int main(void) {
+    if () return 0;
+    return 1;
+}

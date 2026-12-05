@@ -184,26 +184,62 @@ SuiteInstr:
     |  {$$ = makeNode(SuiteInstr);}
     ;
 Instr:
-       IDENT '=' Exp ';'    {
-                                Node* cur = makeNode(Instr);
-                                Node* ident = makeNode(N_IDENT);
+       IDENT '=' Exp ';' {
+            Node* cur = makeNode(Instr);
+            Node* ident = makeNode(N_IDENT);
 
-                                strcpy(ident->value, $1);
+            strcpy(ident->value, $1);
 
-                                addChild(cur, ident);
-                                addChild(cur, $3);
-                                $$ = cur;
-                            }
-    |  IF '(' Exp ')' Instr %prec LOWER_THAN_ELSE     { $$ = NULL; }
-    |  IF '(' Exp ')' Instr ELSE Instr                { $$ = NULL; }
-    |  WHILE '(' Exp ')' Instr                        { $$ = NULL; }
-    |  IDENT '(' Arguments ')' ';'     { $$ = NULL; }
-    |  RETURN Exp ';'                 { $$ = NULL; }
-    |  RETURN ';'                     { $$ = NULL; }
-    |  '{' SuiteInstr '}'             { $$ = NULL; }
-    |  ';'                            { $$ = NULL; }
+            addChild(cur, ident);
+            addChild(cur, $3);
+            $$ = cur;
+        }
+    |  IF '(' Exp ')' Instr %prec LOWER_THAN_ELSE {
+            Node* cur = makeNode(Instr);
+            addChild(cur, $3);
+            addChild(cur, $5);
+            $$ = cur;
+        }
+    |  IF '(' Exp ')' Instr ELSE Instr {
+            Node* cur = makeNode(Instr);
+            addChild(cur, $3);
+            addChild(cur, $5);
+            addChild(cur, $7);
+            $$ = cur;
+        }
+    | WHILE '(' Exp ')' Instr {
+            Node* cur = makeNode(Instr);
+            addChild(cur, $3);
+            addChild(cur, $5);
+            $$ = cur;
+        }
+    |  IDENT '(' Arguments ')' ';' {
+            Node* cur = makeNode(Instr);
+            Node* ident = makeNode(N_IDENT);
+
+            strcpy(ident->value, $1);
+
+            addChild(cur, ident);
+            addChild(cur, $3);
+            $$ = cur;
+        }
+    |  RETURN Exp ';' {
+            Node* cur = makeNode(Instr);
+            addChild(cur, $2);
+            $$ = cur;
+        }
+    |  RETURN ';' {
+            $$ = makeNode(Instr);
+        }
+    |  '{' SuiteInstr '}' {
+            Node* cur = makeNode(Instr);
+            addChild(cur, $2);
+            $$ = cur;
+        }
+    |  ';' {
+            $$ = makeNode(Instr);
+        }
     ;
-
 Exp:
       Exp OR TB {
           Node* oper = makeNode(N_OR);

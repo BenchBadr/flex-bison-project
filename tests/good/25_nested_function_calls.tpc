@@ -1,0 +1,11 @@
+int id(int x) {
+    return x;
+}
+int sum(int x, int y) {
+    return x + y;
+}
+int main(void) {
+    int r;
+    r = sum(id(1), id(2));
+    return r;
+}

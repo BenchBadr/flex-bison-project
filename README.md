@@ -1,3 +1,29 @@
+# Phase de tests
+
+On génère un nombre conséquent de tests avec l'IA générative. 
+On atteint une couverture de `85.69%` avec ces tests.
+Ayant demandé à l'IA de les répartir en petits fichiers cela permet
+d'identifier les éventuelles fonctionnalités manquantes. 
+
+Ensuite, dans le cas d'un fail, on vérifie si ce test étant pertinent.
+On l'enlève du jeu de test, on regarde si la couverture diminue, si non on l'enlève du jeu de test.
+
+## 1. Problèmes identifiés
+
+### 1.1. Missing body while / if
+
+```
+int main(void) {
+    if (1)
+    return 0;
+}
+```
+
+La grammaire autorisait cette syntaxe. 
+En enlevant ce test du dossier la couverture chute à 85.05%. 
+On en déduit qu'il ne faut pas l'autoriser. 
+On modifie la grammaire en conséquence. 
+
 # II - Difficultés renontrées
 
 À des fins de transparence nous allons détailler dans cette section les difficultés rencontrées pour chaque aspect de la réalisation du projet. 
@@ -161,5 +187,5 @@ On a donc réglé le problème avec un niveau de précédence.
 ## 1. Commande pour effectuer le rendu
 
 ```
-tar --exclude='.git' -czvf projet.tar.gz projet/
+cd .. && zip -r projet.zip projet/ -x "projet/.git/*"
 ```

@@ -58,9 +58,6 @@ whitespace      [ \t]*
 
 
 
-    /*
-    1. Operations and comparators
-    */
 
 [+-]                    {yylval.byte = yytext[0];return ADDSUB;}
 [*/%]                   {yylval.byte = yytext[0];return DIVSTAR;}
@@ -71,10 +68,6 @@ whitespace      [ \t]*
 [!=]"="                 {return EQ;}
 
 
-    /*
-    1. Important keywords
-    2. Trivial declarations. 
-    */
 
 
 int|char            {strcpy(yylval.value, yytext); return TYPE;}
@@ -86,17 +79,14 @@ if                  {return IF;}
 else                {return ELSE;}
 
 
-    /*
-    1. Identifiers
-    */
+
 
 {ident_name}    {strcpy(yylval.value, yytext); return IDENT;}
 
 
-    /*
-    1. Numbers
-    */
+
 [0-9]+          { strcpy(yylval.value, yytext); return NUM; }
+\'[a-zA-Z0-9]\' {yylval.value[0] = yytext[1];yylval.value[1] = '\0';return CHARACTER;}
 
 
     /* Ignore */

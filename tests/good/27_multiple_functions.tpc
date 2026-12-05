@@ -1,0 +1,9 @@
+int first(void) {
+    return 1;
+}
+char second(char c) {
+    return c;
+}
+int main(void) {
+    return first();
+}

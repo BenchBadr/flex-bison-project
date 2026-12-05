@@ -5,9 +5,9 @@ CC = clang
 CFLAGS = -Wall -Wno-misleading-indentation
 LDFLAGS =
 
-all: bin
+all: bin/tpcas
 
-bin: obj/tpcas.tab.o obj/tpcas.yy.o obj/tree.o obj/help.o
+bin/tpcas: obj/tpcas.tab.o obj/tpcas.yy.o obj/tree.o obj/help.o
 	$(CC) -o $@ $^ $(LDFLAGS)
 
 tpcas.tab.c tpcas.tab.h &: src/tpcas.y
@@ -29,4 +29,4 @@ obj/tpcas.yy.o: tpcas.yy.c tpcas.tab.h src/tree.h
 	$(CC) $(CFLAGS) -c tpcas.yy.c -o $@
 
 clean:
-	rm -f obj/*.o *.h *.c bin tpcas.output
+	rm -f obj/*.o *.h *.c bin/tpcas tpcas.output

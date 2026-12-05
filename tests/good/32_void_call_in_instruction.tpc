@@ -1,0 +1,7 @@
+void print_value(int x) {
+    return;
+}
+int main(void) {
+    print_value(42);
+    return 0;
+}

@@ -1,0 +1,7 @@
+int main(void) {
+    int a, b, c;
+    a = 1;
+    b = 2;
+    c = !((a + b * 3) >= 7) || (a == b) && 1;
+    return c;
+}

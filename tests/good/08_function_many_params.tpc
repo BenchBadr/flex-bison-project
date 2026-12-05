@@ -1,0 +1,3 @@
+int f(int x, char c, int y) {
+    return x + y;
+}
