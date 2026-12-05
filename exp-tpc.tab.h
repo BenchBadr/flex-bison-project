@@ -78,15 +78,14 @@
 
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 typedef union YYSTYPE
-#line 18 "exp-tpc.y"
+#line 22 "exp-tpc.y"
 {
+    char value[64];
     char byte;
-    int num;
-    char ident[64];
-    char comp[3];
+    Node* node;
 }
 /* Line 1529 of yacc.c.  */
-#line 90 "exp-tpc.tab.h"
+#line 89 "exp-tpc.tab.h"
 	YYSTYPE;
 # define yystype YYSTYPE /* obsolescent; will be withdrawn */
 # define YYSTYPE_IS_DECLARED 1

@@ -1,5 +1,8 @@
 %{
 #include <stdio.h>
+#include <string.h>
+#include "util/tree.h"
+#include "exp-tpc.tab.h"
 
 /**
 In this document, the tokens are specified
@@ -54,17 +57,50 @@ whitespace      [ \t]*
 <COMMENT>"*"+"/"                {BEGIN(INITIAL);};
 
 
+
     /*
-    1. Function names 
-    3. r/s 
+    1. Operations and comparators
     */
 
-{ident_name}/{whitespace}\( { printf("%s \n", yytext); }
+[+-]                    {yylval.byte = yytext[0];return ADDSUB;}
+[*/%]                   {yylval.byte = yytext[0];return DIVSTAR;}
+
+"&&"                    {return AND;}
+"||"                    {return OR;}
+[<>]=?                  {return ORDER;}
+[!=]"="                 {return EQ;}
+
+
+    /*
+    1. Important keywords
+    2. Trivial declarations. 
+    */
+
+
+int|char            {return TYPE;}
+return              {return RETURN;}
+while               {return WHILE;}
+if                  {return IF;}
+void                {return VOID;}
+else                {return ELSE;}
+
+
+    /*
+    1. Identifiers
+    */
+
+{ident_name}    {strcpy(yylval.value, yytext); return IDENT;}
+
+
+    /*
+    1. Numbers
+    */
+[0-9]+          { strcpy(yylval.value, yytext); return NUM; }
 
 
     /* Ignore */
-<*>. ;
-<*>\n ;
-
+    
+[ \t\n]+        ;
+.               { return yytext[0]; }
 %%
 

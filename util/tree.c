@@ -3,17 +3,23 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "tree.h"
+
+
 extern int yylineno;       /* from lexer */
 
+
+#define GENERATE_STRING(token) [token] = #token,
+
 static const char *StringFromLabel[] = {
-  "E",
-  "T",
-  "divstar",
-  "id"
-  /* list all other node labels, if any */
-  /* The list must coincide with the label_t enum in tree.h */
-  /* To avoid listing them twice, see https://stackoverflow.com/a/10966395 */
+    GENERATE_STRING(Prog)
+    GENERATE_STRING(DeclVars)
+    GENERATE_STRING(DeclFoncts)
+    GENERATE_STRING(Declarateurs)
+    // GENERATE_STRING(N_IDENT)
+    // GENERATE_STRING(N_TYPE)
 };
+
+#undef GENERATE_STRING
 
 Node *makeNode(label_t label) {
   Node *node = malloc(sizeof(Node));
@@ -24,6 +30,8 @@ Node *makeNode(label_t label) {
   node->label = label;
   node-> firstChild = node->nextSibling = NULL;
   node->lineno=yylineno;
+  node->value[0] = '\0';
+
   return node;
 }
 
@@ -63,7 +71,13 @@ void printTree(Node *node) {
   if (depth > 0) { // 2514 = L form; 2500 = horizontal line; 251c = vertical line and right horiz 
     printf(rightmost[depth] ? "\u2514\u2500\u2500 " : "\u251c\u2500\u2500 ");
   }
-  printf("%s", StringFromLabel[node->label]);
+
+  if (node->label == N_IDENT || node->label == N_TYPE) {
+    printf("%s", node->value);
+  } else {
+    printf("%s", StringFromLabel[node->label]);
+  }
+  
   printf("\n");
   depth++;
   for (Node *child = node->firstChild; child != NULL; child = child->nextSibling) {

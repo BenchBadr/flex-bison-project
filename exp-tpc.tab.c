@@ -107,6 +107,7 @@
 #line 1 "exp-tpc.y"
 
 #include <stdio.h>
+#include <string.h>
 #include "util/tree.h"
 
 // interface to the lexer (O'Reilly)
@@ -116,6 +117,9 @@
 extern int yylineno;
 int yylex(void);
 void yyerror(char * msg);
+
+// extern int yydebug;
+// int yydebug = 1;
 
 Node *root = NULL;
 
@@ -140,15 +144,14 @@ Node *root = NULL;
 
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 typedef union YYSTYPE
-#line 18 "exp-tpc.y"
+#line 22 "exp-tpc.y"
 {
+    char value[64];
     char byte;
-    int num;
-    char ident[64];
-    char comp[3];
+    Node* node;
 }
 /* Line 193 of yacc.c.  */
-#line 152 "exp-tpc.tab.c"
+#line 155 "exp-tpc.tab.c"
 	YYSTYPE;
 # define yystype YYSTYPE /* obsolescent; will be withdrawn */
 # define YYSTYPE_IS_DECLARED 1
@@ -161,7 +164,7 @@ typedef union YYSTYPE
 
 
 /* Line 216 of yacc.c.  */
-#line 165 "exp-tpc.tab.c"
+#line 168 "exp-tpc.tab.c"
 
 #ifdef short
 # undef short
@@ -465,12 +468,12 @@ static const yytype_int8 yyrhs[] =
 /* YYRLINE[YYN] -- source line where rule number YYN was defined.  */
 static const yytype_uint8 yyrline[] =
 {
-       0,    35,    35,    38,    39,    42,    43,    46,    47,    50,
-      53,    54,    57,    58,    61,    62,    64,    67,    68,    71,
-      72,    73,    74,    75,    76,    77,    78,    79,    81,    82,
-      84,    85,    87,    88,    90,    91,    93,    94,    96,    97,
-      99,   100,   101,   102,   103,   104,   105,   108,   109,   112,
-     113
+       0,    40,    40,    50,    54,    59,    65,    73,    76,    81,
+      86,    87,    90,    91,    94,    95,    97,   100,   101,   104,
+     105,   106,   107,   108,   109,   110,   111,   112,   114,   115,
+     117,   118,   120,   121,   123,   124,   126,   127,   129,   130,
+     132,   133,   134,   135,   136,   137,   138,   141,   142,   145,
+     146
 };
 #endif
 
@@ -1434,9 +1437,77 @@ yyreduce:
   YY_REDUCE_PRINT (yyn);
   switch (yyn)
     {
-      
+        case 2:
+#line 40 "exp-tpc.y"
+    {
+        (yyval.node) = makeNode(Prog);
+
+        addChild((yyval.node), (yyvsp[(1) - (2)].node));
+        // addChild($$, $2);
+
+        root = (yyval.node);
+    ;}
+    break;
+
+  case 3:
+#line 50 "exp-tpc.y"
+    {
+          (yyval.node) = (yyvsp[(1) - (4)].node);
+          addChild((yyval.node), (yyvsp[(3) - (4)].node));
+      ;}
+    break;
+
+  case 4:
+#line 54 "exp-tpc.y"
+    {
+          (yyval.node) = makeNode(DeclVars);
+      ;}
+    break;
+
+  case 5:
+#line 59 "exp-tpc.y"
+    {
+        (yyval.node) = (yyvsp[(1) - (3)].node);
+        Node *node = makeNode(N_IDENT);
+        strcpy(node->value, (yyvsp[(3) - (3)].value));
+        addChild((yyval.node), node);
+    ;}
+    break;
+
+  case 6:
+#line 65 "exp-tpc.y"
+    {
+        (yyval.node) = makeNode(Declarateurs);
+        Node *node = makeNode(N_IDENT);
+        strcpy(node->value, (yyvsp[(1) - (1)].value));
+        addChild((yyval.node), node);
+    ;}
+    break;
+
+  case 7:
+#line 73 "exp-tpc.y"
+    {
+            (yyval.node) = (yyvsp[(1) - (2)].node);
+       ;}
+    break;
+
+  case 8:
+#line 76 "exp-tpc.y"
+    {
+            (yyval.node) = NULL;
+       ;}
+    break;
+
+  case 9:
+#line 81 "exp-tpc.y"
+    {
+            (yyval.node) = NULL;
+       ;}
+    break;
+
+
 /* Line 1267 of yacc.c.  */
-#line 1440 "exp-tpc.tab.c"
+#line 1511 "exp-tpc.tab.c"
       default: break;
     }
   YY_SYMBOL_PRINT ("-> $$ =", yyr1[yyn], &yyval, &yyloc);
@@ -1650,9 +1721,7 @@ yyreturn:
 }
 
 
-#line 115 "exp-tpc.y"
-
-
+#line 148 "exp-tpc.y"
 
 
 
@@ -1661,12 +1730,12 @@ void yyerror(char *s) {
 }
 
 int main(void) {
-    int result = yyparse();
-
-    if (result == 0 && root != NULL) {
+    // extern int yydebug;
+    // yydebug = 1;
+    int r = yyparse();
+    if (r == 0 && root != NULL) {
         printTree(root);
         deleteTree(root);
     }
-
-    return result;
+    return r;
 }

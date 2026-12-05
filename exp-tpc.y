@@ -1,5 +1,6 @@
 %{
 #include <stdio.h>
+#include <string.h>
 #include "util/tree.h"
 
 // interface to the lexer (O'Reilly)
@@ -10,44 +11,76 @@ extern int yylineno;
 int yylex(void);
 void yyerror(char * msg);
 
+// extern int yydebug;
+// int yydebug = 1;
+
 Node *root = NULL;
 %}
 
 
 
 %union {
+    char value[64];
     char byte;
-    int num;
-    char ident[64];
-    char comp[3];
+    Node* node;
 }
 
-%token TYPE VOID IDENT
-%token IF ELSE WHILE RETURN
-%token OR AND EQ ORDER
-%token ADDSUB DIVSTAR
-%token NUM CHARACTER
+%token <value> TYPE VOID IDENT        // generalities
+%token <value> IF ELSE WHILE RETURN   // conditional blocks
+%token <value> OR AND EQ ORDER        // boolean operators
+%token <value> ADDSUB DIVSTAR         // arithmetic operators
+%token <value> NUM CHARACTER          // basic types
+
+%type <node> Prog DeclVars DeclFoncts Declarateurs DeclFonct
 
 // Rules below from E-Learning
 // Based on a file provided by E. Laporte
 
 %%
-Prog:  DeclVars DeclFoncts
+Prog:  DeclVars DeclFoncts {
+        $$ = makeNode(Prog);
+
+        addChild($$, $1);
+        // addChild($$, $2);
+
+        root = $$;
+    }
     ;
 DeclVars:
-       DeclVars TYPE Declarateurs ';'
-    |
+      DeclVars TYPE Declarateurs ';' {
+          $$ = $1;
+          addChild($$, $3);
+      }
+    | {
+          $$ = makeNode(DeclVars);
+      }
     ;
 Declarateurs:
-       Declarateurs ',' IDENT
-    |  IDENT
-    ;
+    Declarateurs ',' IDENT {
+        $$ = $1;
+        Node *node = makeNode(N_IDENT);
+        strcpy(node->value, $3);
+        addChild($$, node);
+    }
+  | IDENT {
+        $$ = makeNode(Declarateurs);
+        Node *node = makeNode(N_IDENT);
+        strcpy(node->value, $1);
+        addChild($$, node);
+    }
+;
 DeclFoncts:
-       DeclFoncts DeclFonct
-    |
+       DeclFoncts DeclFonct {
+            $$ = $1;
+       }
+    | {
+            $$ = NULL;
+       }
     ;
 DeclFonct:
-       EnTeteFonct Corps
+       EnTeteFonct Corps {
+            $$ = NULL;
+       }
     ;
 EnTeteFonct:
        TYPE IDENT '(' Parametres ')'
@@ -115,19 +148,17 @@ ListExp:
 %%
 
 
-
-
 void yyerror(char *s) {
     fprintf(stderr, "Syntax Error: %s\n", s);
 }
 
 int main(void) {
-    int result = yyparse();
-
-    if (result == 0 && root != NULL) {
+    // extern int yydebug;
+    // yydebug = 1;
+    int r = yyparse();
+    if (r == 0 && root != NULL) {
         printTree(root);
         deleteTree(root);
     }
-
-    return result;
+    return r;
 }

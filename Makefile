@@ -19,9 +19,9 @@ exp-tpc.yy.c: exp-tpc.l exp-tpc.tab.h
 	flex -o $@ $<
 
 
-tree.o: util/tree.c util/tree.h
+util/tree.o: util/tree.c util/tree.h
 exp-tpc.tab.o: util/tree.h
 exp-tpc.yy.o: util/tree.h
 
 clean:
-	rm *.o *.h *.c
+	rm *.o *.h *.c util/*.o 
