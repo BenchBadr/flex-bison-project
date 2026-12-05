@@ -1,8 +1,8 @@
 %{
 #include <stdio.h>
 #include <string.h>
-#include "util/tree.h"
-#include "exp-tpc.tab.h"
+#include "src/tree.h"
+#include "tpcas.tab.h"
 
 /**
 In this document, the tokens are specified

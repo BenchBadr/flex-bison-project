@@ -1,7 +1,7 @@
 %{
 #include <stdio.h>
 #include <string.h>
-#include "util/tree.h"
+#include "src/tree.h"
 
 // interface to the lexer (O'Reilly)
 // Page 61

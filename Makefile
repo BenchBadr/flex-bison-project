@@ -1,27 +1,26 @@
-# Based on a Makefile by H. Derycke
-# Edited to :
-#	* added -Wno-misleading-indentation
-#	* added util/tree.h as dependancy
+# added -Wno-misleading-indentation
+# to fix warnings
 
 CC = clang
 CFLAGS = -Wall -Wno-misleading-indentation
-LDFLAGS=
+LDFLAGS =
 
-all: exp-tpc
+all: tpcas
 
-exp-tpc: exp-tpc.tab.o exp-tpc.yy.o util/tree.o
+tpcas: tpcas.tab.o tpcas.yy.o tree.o
 	$(CC) -o $@ $^ $(LDFLAGS)
 
-exp-tpc.tab.c exp-tpc.tab.h &: exp-tpc.y
+tpcas.tab.c tpcas.tab.h &: src/tpcas.y
 	bison -d $<
 
-exp-tpc.yy.c: exp-tpc.l exp-tpc.tab.h
+tpcas.yy.c: src/tpcas.l tpcas.tab.h
 	flex -o $@ $<
 
+tree.o: src/tree.c src/tree.h
+	$(CC) $(CFLAGS) -c src/tree.c -o tree.o
 
-util/tree.o: util/tree.c util/tree.h
-exp-tpc.tab.o: util/tree.h
-exp-tpc.yy.o: util/tree.h
+tpcas.tab.o: src/tree.h
+tpcas.yy.o: src/tree.h
 
 clean:
-	rm *.o *.h *.c util/*.o exp-tpc
+	rm -f *.o *.h *.c tpcas tpcas.output
